@@ -37,6 +37,8 @@
   --design-bg:rgba(244,114,182,0.12);
   --dev:#34D399;
   --dev-bg:rgba(52,211,153,0.12);
+  --marketing:#38BDF8;
+  --marketing-bg:rgba(56,189,248,0.12);
   --danger:#F87171;
   --danger-bg:rgba(248,113,113,0.12);
   --warning:#FBBF24;
@@ -357,6 +359,7 @@ flex-shrink:0;
 }
 .tag-design{background:var(--design-bg);color:var(--design)}
 .tag-dev{background:var(--dev-bg);color:var(--dev)}
+.tag-marketing{background:var(--marketing-bg);color:var(--marketing)}
 
 .card-code{
   font-size: var(--h4-size);

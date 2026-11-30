@@ -72,22 +72,12 @@ function loadSession(){
 function saveSession(v){ try{ localStorage.setItem('gamefy_session', JSON.stringify(v)); }catch{} }
 function isAdmin(){ return role === PASS_USER; }
 
-// Role names of old records → the current options of the #m-role select
-const ROLE_ALIASES = { 'Dev':'Developer', 'PM':'Project manager', 'ПМ':'Project manager' };
-function normRole(r){
-  const v = String(r == null ? '' : r).trim();
-  return ROLE_ALIASES[v] || v;
-}
-function normMember(m){
-  return (m && typeof m === 'object') ? { ...m, role: normRole(m.role) } : m;
-}
-
 // Normalizes an arbitrary object (from localStorage or Supabase) into the state shape
 function normalizeState(obj){
   const s = { cards:[], members:[], doneHistory:0 };
   if(obj && typeof obj === 'object'){
     if(Array.isArray(obj.cards))            s.cards       = obj.cards;
-    if(Array.isArray(obj.members))          s.members     = obj.members.map(normMember);
+    if(Array.isArray(obj.members))          s.members     = obj.members;
     if(typeof obj.doneHistory === 'number') s.doneHistory = obj.doneHistory;
   }
   return s;
@@ -305,6 +295,13 @@ function renderBoard() {
   checkUrlCardParam();
 }
 
+// The tag shown on a card for each task type
+const TYPE_TAGS = {
+  design:    {cls:'tag-design',    label:'Design'},
+  dev:       {cls:'tag-dev',       label:'Dev'},
+  marketing: {cls:'tag-marketing', label:'Marketing'},
+};
+
 function cardNode(c){
   const member = c.assignees && c.assignees.length
     ? state.members.find(m=>m.id===c.assignees[0]) : null;
@@ -321,10 +318,11 @@ function cardNode(c){
 
   const tags = slot(card,'tags');
 
-  if(c.type==='design' || c.type==='dev'){
+  const typeTag = TYPE_TAGS[c.type];
+  if(typeTag){
     const tag = tpl('card-tag-template');
-    tag.classList.add(c.type==='design' ? 'tag-design' : 'tag-dev');
-    tag.textContent = c.type==='design' ? 'Design' : 'Dev';
+    tag.classList.add(typeTag.cls);
+    tag.textContent = typeTag.label;
     tags.appendChild(tag);
   }
 
@@ -1130,7 +1128,7 @@ function openEditMemberModal(id){
   // Fill the form with the current data
   el('m-name').value   = m.name || '';
   el('m-tg').value     = m.tg || '';
-  el('m-role').value   = normRole(m.role) || 'UX/UI Designer';
+  el('m-role').value   = m.role || 'UX/UI Designer';
   el('m-avatar').value = m.avatar || '';
 
   openOverlay('add-member-overlay');
